@@ -1,85 +1,24 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>医汇智呈 · 病例汇报工作台</title>
-<link rel="stylesheet" href="/style.css">
-<header>
-<a href="/simple" style="color:inherit">切换到简洁工作台</a>
-<strong>医汇智呈</strong>
-<span>病例汇报工作台</span>
-</header>
-<aside id="runtime" aria-live="polite">正在读取运行模式…</aside>
-<div id="msg" role="status">请先复核脱敏文本和图片</div>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>医汇智呈 · 病例汇报工作台</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><div class="brand"><b>医</b><div><strong>医汇智呈</strong><small>病例汇报工作台</small></div></div><a href="/simple" style="color:inherit">切换到简洁工作台</a><aside id="runtime">正在读取运行模式…</aside></header>
+<nav aria-label="汇报流程"><button class="step active" data-step="1"><span>01</span> 导入病例</button><i>——</i><button class="step" data-step="2"><span>02</span> 确认汇报</button><i>——</i><button class="step" data-step="3"><span>03</span> 预览与导出</button></nav>
+<div id="msg" role="status" aria-live="polite"></div>
 <main>
-<div>
-<section>
-<h2>病例资料</h2>
-<button id="demo" class="alt">载入合成病例</button> <button id="supp" class="alt">追加演示护理单</button>
-<label>资料类型 <select id="kind">
-<option>入院</option>
-<option>病程</option>
-<option>护理</option>
-<option>医嘱</option>
-<option>医生补充</option>
-</select>
-</label>
-<textarea id="raw" placeholder="粘贴一份记录">
-</textarea>
-<input type="file" id="file" accept=".txt,.pdf">
-<button id="insert">添加并预遮蔽</button>
-<div id="docs">
-</div>
-<label>关键图片（点击两处对角遮蔽矩形区域）<input type="file" id="pic" accept="image/png,image/jpeg">
-</label>
-<div id="pics">
-</div>
-<label>
-<input type="checkbox" id="safe"> 已核对所有文本和图片中的身份信息</label>
-<button id="extract">整理病例事实</button>
-</section>
-<section>
-<h2>汇报设置</h2>
-<select id="scene">
-<option>MDT</option>
-<option>教学病例</option>
-<option>疑难病例</option>
-</select> <input type="number" id="minutes" value="8" min="1" max="90"> 分钟<label>听众<input id="aud" type="text" placeholder="例如 多学科专家">
-</label>
-<label>讨论目的<input id="aim" type="text">
-</label>
-<label>资料截止时间<input id="cutoff" type="text" placeholder="可选，例如 住院第3天">
-</label>
-<label>重点指标<input id="focus" type="text" placeholder="例如 血红蛋白">
-</label>
-<button id="build">生成汇报预览</button>
-</section>
-</div>
-<div>
-<section>
-<h2>证据与核对</h2>
-<div id="facts">添加资料后可核对原句与执行状态。</div>
-</section>
-<section>
-<h2>幻灯片预览</h2>
-<label>调整汇报<input id="instruction" type="text" placeholder="把检验提前">
-</label>
-<button id="rev" class="alt">按要求重新编排</button>
-<div id="slides">
-</div>
-<label>
-<input id="approved" type="checkbox"> 我已核对最终内容及图片</label>
-<button id="save">导出可编辑 PPTX</button>
-</section>
-</div>
-</main>
-<script src="/api.js">
-</script>
-<script src="/editor.js">
-</script>
-<script src="/app.js">
-</script>
-</html>
-
-
-
+<section class="screen" id="screen1"><div class="heading"><button id="demo" class="alt">体验演示病例 →</button></div>
+<div class="import-grid"><section class="panel"><h2>添加病例资料</h2><label>资料类型 <select id="kind"><option>入院</option><option>病程</option><option>护理</option><option>医嘱</option><option>医生补充</option></select></label><textarea id="raw" placeholder="在这里粘贴一份入院记录或病程记录…"></textarea><label class="upload">选择文本资料 <input type="file" id="file" accept=".txt,.pdf"><small>支持 UTF-8 TXT、文本型 PDF</small></label><button id="insert">添加并预遮蔽</button><details class="extras"><summary>关键图片与补充资料</summary><label>PNG / JPEG · 点击图片两处对角遮蔽身份信息<input type="file" id="pic" accept="image/png,image/jpeg"></label><div id="pics"></div><button id="supp" class="alt">追加演示护理单</button></details></section>
+<section class="panel review"><div class="panel-title"><h2>资料复核</h2><span id="docCount">0 份资料</span></div><div id="docs"></div><div class="empty-dossier"><div class="dossier-art" aria-hidden="true"><div class="dossier-sheet"><i></i><b></b><b></b><b></b></div></div><strong>待复核资料</strong><p>添加记录或载入演示病例后，在这里核对原文。</p></div><p class="hint">请检查自动遮蔽结果，必要时直接修改文本。</p></section></div>
+<footer><label><input type="checkbox" id="safe"> 已核对所有文本和图片中的身份信息</label><button id="extract">确认资料，下一步 →</button></footer></section>
+<section class="screen" id="screen2" hidden><div class="heading"></div><div class="brief-grid"><section class="panel"><h2>汇报设置</h2><div class="scene-cards"><button class="scene selected" data-scene="MDT">MDT<small>多学科共同讨论</small></button><button class="scene" data-scene="教学病例">教学病例<small>梳理学习重点</small></button><button class="scene" data-scene="疑难病例">疑难病例<small>聚焦诊疗疑点</small></button></div><select id="scene" hidden><option>MDT</option><option>教学病例</option><option>疑难病例</option></select><label>讨论目的（必填）<input required id="aim" type="text" placeholder="例如：梳理诊疗进展，讨论下一步方案"></label><details class="extras"><summary>更多设置 · 时长、听众与重点</summary><label>汇报时长（分钟）<input type="number" id="minutes" required value="8" min="1" max="90"></label><label>听众
+<select id="aud">
+  <option value="">按汇报场景</option>
+  <option>多学科会诊专家</option>
+  <option>科室医护团队</option>
+  <option>住院医师</option>
+  <option>实习医学生</option>
+  <option>比赛评委</option>
+</select></label>
+<label>资料截止日（选填）
+<span class="cutoff-day">住院第 <input id="cutoff" type="text" inputmode="numeric" pattern="[0-9]*[1-9][0-9]*" placeholder="天数" aria-label="截止住院天数"> 天</span>
+</label><label>重点指标<input id="focus" type="text" placeholder="例如：血红蛋白"></label></details></section><section class="panel evidence"><h2>病例事实与证据</h2><p class="hint">展开查看来源原句，勾选需要在汇报中强调的事实。</p><div id="facts"></div></section></div><footer><span class="hint"></span><button id="build">生成汇报 →</button></footer></section>
+<section class="screen" id="screen3" hidden><div class="heading"><div> <button id="present" class="alt">全屏预览</button></div></div><div class="editor-layout"><aside id="thumbs" aria-label="幻灯片页码，可拖动排序" title="拖动页码调整顺序"></aside><section class="slide-stage"><div id="slides"></div><div class="slide-controls"><button id="prev" class="alt">← 上一页</button><span id="slideCount"></span><button id="next" class="alt">下一页 →</button></div></section><aside class="panel edit-tools"><h2>调整汇报</h2><button id="quick" class="alt">把检验提前</button><input id="instruction" type="text" placeholder="输入你的调整要求"><button id="rev">按要求重新编排</button><div id="chartSummary"></div></aside></div><footer><label><input id="approved" type="checkbox"> 我已核对最终内容及图片</label><button id="save">导出可编辑 PPTX ↓</button></footer></section>
+</main><dialog id="reviewDialog" aria-labelledby="reviewTitle" aria-describedby="reviewMessage"><form method="dialog"><h2 id="reviewTitle">请先完成复核</h2><p id="reviewMessage"></p><button autofocus>返回修改</button></form></dialog><script src="/api.js"></script><script src="/editor.js"></script><script src="/app.js"></script></body></html>

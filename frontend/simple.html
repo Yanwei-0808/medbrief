@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>病例汇报 · 简洁工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:#173631;font:16px/1.65 system-ui,sans-serif}header{background:#104e48;color:white;padding:16px max(5vw,24px);display:flex;align-items:center;justify-content:space-between;gap:20px}header small{font-size:13px}main{max-width:960px;margin:38px auto;padding:0 18px}h1{font-size:32px;margin:0 0 18px}h2,legend{font-size:20px;font-weight:680;margin:0 0 12px}section,fieldset{background:white;border:1px solid #d3e1dd;border-radius:14px;padding:22px;margin:0 0 16px}fieldset{min-width:0}legend{float:left;width:100%}.choices{clear:both;display:flex;flex-wrap:wrap;gap:10px}.choices label{padding:9px 18px;border:1px solid #bccfca;border-radius:8px;cursor:pointer}.choices label:has(:checked){background:#e0f1ec;border-color:#267a68}button,.upload{background:#146753;color:white;padding:9px 16px;border:0;border-radius:7px;font:inherit;cursor:pointer}button:disabled{opacity:.5}.secondary{background:#e7f0ec;color:#245043}input,textarea,select{font:inherit}textarea,input[type=text],input[type=number]{width:100%;padding:8px;border:1px solid #b9cbc5;border-radius:6px}textarea{min-height:95px}summary{cursor:pointer}details{margin:10px 0}article{border-top:1px solid #dce6e2;padding:12px 0}article summary{overflow-wrap:anywhere}.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}#msg{color:#185e4c}#file{max-width:100%}#docs select{margin-left:10px}a{color:#146753}
+</style>
+<header><strong>医汇智呈</strong><small id="runtime"></small><button id="modelSettings" type="button">模型与 API 设置</button></header>
+<dialog id="modelDialog" style="max-width:min(580px,90vw);border:1px solid #bccfca;border-radius:14px;padding:24px;color:#173631">
+<h2>模型与 API 设置</h2><p id="modelState"></p>
+<p>SCNet 服务地址 <code>https://api.scnet.cn/api/llm/v1</code></p>
+<p>在项目工作区运行下面的 PowerShell 命令，在弹出的启动流程中输入 API Key 并选择模型。</p>
+<pre style="white-space:pre-wrap">.\Start-MedBrief-SCNet.ps1</pre>
+<p>连接成功后，在 API 工作台使用合成病例演示。病例 1 等真实资料使用本机模式。</p>
+<a href="http://127.0.0.1:8014/simple" target="_blank" rel="noopener">打开已启动的 SCNet 工作台 ↗</a>
+<form method="dialog" style="margin-top:18px"><button>关闭</button></form></dialog><main>
+<h1>制作病例汇报</h1><fieldset><legend>汇报场景</legend><div class="choices">
+<label><input type="radio" name="scene" value="MDT"> MDT 多学科会诊</label>
+<label><input type="radio" name="scene" value="教学病例"> 教学病例分析</label>
+<label><input type="radio" name="scene" value="疑难病例"> 科室疑难病例讨论</label></div></fieldset>
+<section><h2>病例资料</h2><label>上传一份或多份 PDF　<input id="file" type="file" multiple accept=".pdf"></label>
+<button id="demo" class="secondary">体验合成病例</button><div id="docs"></div></section>
+<section><details><summary>调整汇报要求（选填）</summary><div class="opts">
+<label>讨论目的<input id="aim" type="text"></label><label>重点指标<input id="focus" type="text"></label>
+<label>资料截止时间<input id="cutoff" type="text" placeholder="如住院第3天"></label>
+<label>汇报时长（分钟）<input id="minutes" type="number" min="1" max="90" value="8"></label>
+<label>听众<input id="aud" type="text" placeholder="按所选场景确定"></label></div></details>
+<label><input id="safe" type="checkbox"> 已核对导入资料中的身份信息</label><p><button id="generate">生成汇报初稿</button></p>
+<div id="msg" role="status"></div></section>
+<section id="result" hidden><h2>核对汇报初稿</h2><div id="slides"></div><label><input id="approved" type="checkbox"> 已核对最终内容</label> <button id="save">导出可编辑 PPTX</button></section>
+<a href="/">打开完整工作台（关键图片、对话修改等）</a></main>
+<script src="/api.js"></script><script src="/editor.js"></script><script>
+const el=id=>document.getElementById(id);
+el('modelSettings').onclick=async()=>{
+ el('modelDialog').showModal();
+ try{const status=await(await fetch('/api/status')).json();el('modelState').textContent='当前服务：'+({rules:'本机离线规则',ollama:'本机 Ollama',compatible:'外部模型 API'}[status.provider]||status.provider)+(status.model?' · '+status.model:'')}
+ catch{el('modelState').textContent='无法读取当前模型状态'}
+};
+function node(tag,parent,text){const item=document.createElement(tag);if(text!==undefined)item.textContent=text;parent.append(item);return item}
+let docs=[],facts=[],plan=null;
+function announce(text){el('msg').textContent=text}
+function invalidate(){plan=null;el('result').hidden=true;el('approved').checked=false;announce('')}
+function documentsChanged(){invalidate();el('safe').checked=false;if(demoConsent)demoConsent.checked=false}
+function drawDocs(){el('docs').replaceChildren();for(const d of docs){
+ const box=node('details',el('docs'));node('summary',box,d.name+' · '+(d.kind||'请选择资料类型'));
+ const select=node('select',box);select.setAttribute('aria-label','资料类型');
+ for(const kind of ['','入院','病程','护理','医嘱','医生补充']){const option=node('option',select,kind||'请选择类型');option.value=kind}
+ select.value=d.kind;box.open=!d.kind;select.onchange=()=>{d.kind=select.value;documentsChanged();drawDocs()};
+ const input=node('textarea',box);input.value=d.text;input.setAttribute('aria-label','遮蔽后的文本');input.oninput=()=>{d.text=input.value;documentsChanged()};
+ node('button',box,'移除资料').onclick=()=>{docs=docs.filter(x=>x!==d);documentsChanged();drawDocs()}
+}}
+function bind(id,event,fn){el(id).addEventListener(event,async()=>{const main=document.querySelector('main');main.inert=true;try{await fn()}catch(e){announce(e.message)}finally{main.inert=false}})}
+function guessKind(name,text){for(const source of [name,text.slice(0,600)]){for(const kind of ['护理','医嘱','病程','入院'])if(source.includes(kind+(source===name?'':'记录'))||source===name&&source.includes(kind))return kind}return ''}
+bind('file','change',async()=>{const added=[];try{for(const file of el('file').files){
+ const encoded=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=()=>no(Error('读取文件失败'));r.readAsDataURL(file)});
+ const {text}=await api('import',{pdf:encoded});added.push({name:file.name,kind:guessKind(file.name,text),text})
+ }docs.push(...added);documentsChanged();drawDocs()}finally{el('file').value=''}});
+bind('demo','click',async()=>{const sample=await(await fetch('/example')).json();docs.push(...sample.map(d=>({...d,name:'合成'+d.kind+'记录'})));documentsChanged();drawDocs()});
+document.querySelectorAll('[name=scene],.opts input').forEach(e=>e.oninput=invalidate);
+el('safe').onchange=invalidate;
+bind('generate','click',async()=>{const scene=document.querySelector('[name=scene]:checked')?.value;
+ if(!scene)throw Error('请选择汇报场景');if(!docs.length)throw Error('请先导入病例');if(docs.some(d=>!d.kind))throw Error('请展开未识别的资料并选择类型');if(!el('safe').checked)throw Error('请先核对资料中的身份信息');
+ invalidate();announce('正在整理病例并生成初稿…');
+ const documents=docs.map(({kind,text})=>({kind,text}));facts=(await api('extract',{documents,reviewed:true})).facts;
+ const aim=facts.find(f=>/^(会诊目的|讨论目的)[：:]/.test(f.quote))?.quote;
+ plan=await api('plan',{facts,scene,purpose:el('aim').value||aim||'',focus:el('focus').value,audience:el('aud').value,minutes:Number(el('minutes').value),cutoff:el('cutoff').value});
+ preview();el('result').hidden=false;announce('初稿已生成，可展开事实核对来源。');el('result').scrollIntoView()});
+bind('save','click',async()=>{if(!el('approved').checked)throw Error('请先核对最终内容');const documents=docs.map(({kind,text})=>({kind,text}));
+ const blob=await api('export',{documents,facts,plan,approved:true},true);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='病例汇报.pptx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)});
+</script></html>

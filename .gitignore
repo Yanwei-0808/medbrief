@@ -6,6 +6,8 @@
 !/server.py
 !/agents/*.py
 !/frontend/index.html
+!/frontend/simple.html
+!/Start-MedBrief-SCNet.ps1
 !/docs/interfaces.md
 !/tests/test_flow.py
 !/examples/synthetic.json

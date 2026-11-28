@@ -23,6 +23,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(502, json.dumps({"error":str(exc)}).encode(), "application/json")
             return self.reply(200, json.dumps(status).encode(), "application/json")
         files={"/":("frontend/index.html","text/html; charset=utf-8"),"/example":("examples/synthetic.json","application/json")}
+        files["/simple"]=("frontend/simple.html","text/html; charset=utf-8")
         files.update({"/openapi.json":("docs/openapi.json","application/json"), "/editor.js":("frontend/editor.js","text/javascript; charset=utf-8"),"/api.js":("frontend/api.js","text/javascript; charset=utf-8"),"/app.js":("frontend/app.js","text/javascript; charset=utf-8"),"/style.css":("frontend/style.css","text/css; charset=utf-8")})
         if self.path not in files: return self.send_error(404)
         name,mime=files[self.path]

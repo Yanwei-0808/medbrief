@@ -2,14 +2,44 @@
 function preview() {
     const container = el('slides');
     container.replaceChildren();
+    el('thumbs').replaceChildren();el('chartSummary').replaceChildren();
     const byId = new Map(facts.map(fact => [fact.id, fact]));
     for (const slide of plan.slides) {
         const card = node('article', container);
+        const index=plan.slides.indexOf(slide);
+        const number = String(index + 1).padStart(2, '0');
+        const thumb = node('button', el('thumbs'), number);
+        thumb.title = slide.title;
+        thumb.setAttribute('aria-label', number + ' ' + slide.title);
+        thumb.draggable = true;
+        thumb.onclick = () => selectSlide(index);
+        thumb.ondragstart = event => {
+            event.dataTransfer.setData('application/x-medbrief-slide', String(index));
+            event.dataTransfer.effectAllowed = 'move';
+        };
+        thumb.ondragover = event => {
+            if (event.dataTransfer.types.includes('application/x-medbrief-slide')) event.preventDefault();
+        };
+        thumb.ondrop = event => {
+            event.preventDefault();
+            const value = event.dataTransfer.getData('application/x-medbrief-slide');
+            if (!value) return;
+            const from = Number(value);
+            if (!Number.isInteger(from) || from < 0 || from >= plan.slides.length || from === index) return;
+            const [moved] = plan.slides.splice(from, 1);
+            plan.slides.splice(index, 0, moved);
+            currentSlide = index;
+            el('approved').checked = false;
+            preview();
+            announce('页序已更新');
+        };
         const title = node('input', card);
         title.type = 'text';
         title.value = slide.title;
         title.oninput = () => {
             slide.title = title.value;
+            thumb.title = title.value;
+            thumb.setAttribute('aria-label', number + ' ' + title.value);
             el('approved').checked = false;
         };
         for (const id of slide.ids) {
@@ -45,6 +75,7 @@ function preview() {
     }
     for (const chart of plan.charts) {
         const points = chart.labels.map((label, i) => label + ' ' + chart.values[i]);
-        node('p', container, chart.name + '（' + chart.unit + '） ' + points.join(' → '));
+        node('p', el('chartSummary'), chart.name + '（' + chart.unit + '） ' + points.join(' → '));
     }
+    selectSlide(currentSlide);
 }

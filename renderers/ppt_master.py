@@ -15,8 +15,12 @@ STYLES = {"MDT": "consulting-decision", "教学病例": "workshop-teaching", "�
 @lru_cache(maxsize=3)
 def design_guidance(scene):
     spec = (ASSETS / (STYLES[scene] + ".md")).read_text(encoding="utf8")
-    return next(line.partition("**: ")[2] for line in spec.splitlines()
-                if line.startswith("- **Page Message Discipline**: "))
+    fields = ("Argument Flow", "Page Message Discipline", "Claim Discipline")
+    return {
+        label: line.partition("**: ")[2]
+        for line in spec.splitlines()
+        for label in fields if line.startswith(f"- **{label}**: ")
+    }
 
 
 @lru_cache(maxsize=2)

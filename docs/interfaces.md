@@ -22,7 +22,9 @@
 | /api/extract | {documents:Document[],reviewed:true,synthetic_demo?:boolean} | {facts:Fact[]} |
 | /api/plan | {facts,scene,purpose?,instruction?,minutes?,focus?,audience?,cutoff?,synthetic_demo?:boolean} | Plan |
 | /api/charts | {facts:已选入页面的事实数组} | {charts:Chart[]} |
-| /api/export | {documents,facts,plan,approved:true,images?:base64 PNG数组} | PPTX 二进制 |
+| /api/export | {documents,facts,plan,approved:true,images?:base64 PNG数组,template?:string} | PPTX 二进制 |
+
+GET /api/templates 返回 `{default,options:[{id,label}]}`。前端用 default 预选导出模板，导出时只传 id。旧客户端省略 template 时仍使用先前的服务器模板配置或通用 16:9 版式。
 
 Document 包含 kind 与 text 字符串。kind 使用入院、病程、护理、医嘱或医生补充。PDF 转内存文本后按行定位。前端只能提交医生复核过的文档；保留原顺序，每次追加资料后重新提取。图片必须传像素遮蔽后的结果。
 
@@ -33,7 +35,7 @@ scene 枚举 MDT、教学病例、疑难病例。Plan 含 slides、charts、focu
 ### 模块约定
 - agents.case.extract(documents) -> list[Fact]；只读取已审资料，来源定位和原句不可由模型覆写。
 - agents.plan.plan(facts,scene,purpose,instruction,minutes,focus,audience) -> Plan；重编是全量生成，会替换上一次手动页编辑。
-- renderers.pptx.export(facts,plan,images) -> bytes；images 是已处理的图片字节。时间轴用原生形状、趋势用原生图表。
+- renderers.pptx.export(facts,plan,images,template_id=None) -> bytes。images 是已处理的图片字节。时间轴用原生形状、趋势用原生图表。
 - 前端只依赖 HTTP 协议。新增可选字段保持旧客户端可读；改动必填字段、枚举或语义时同步更新此文档、合成例及 tests/test_flow.py。
 - 各电脑合并后先跑 README 中的测试，再从首页走一次补护理记录和三场景导出。离线通路与本地模型通路分别验证。
 

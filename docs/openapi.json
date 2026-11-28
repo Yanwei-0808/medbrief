@@ -42,6 +42,38 @@
         }
       }
     },
+    "/api/templates": {
+      "get": {
+        "operationId": "listPresentationTemplates",
+        "responses": {
+          "200": {
+            "description": "可用的 PPT 模板",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "default": {"type": "string"},
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {"type": "string"},
+                          "label": {"type": "string"}
+                        },
+                        "required": ["id", "label"]
+                      }
+                    }
+                  },
+                  "required": ["default", "options"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/import": {
       "post": {
         "operationId": "importDocument",
@@ -276,6 +308,10 @@
                     "enum": [
                       true
                     ]
+                  },
+                  "template": {
+                    "type": "string",
+                    "description": "GET /api/templates 返回的模板 ID。省略时使用服务器自定义模板或通用 16:9 版式。"
                   },
                   "images": {
                     "type": "array",

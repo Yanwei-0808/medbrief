@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 from backend.workflow import process
 from providers.model import model_status, ModelError
+from renderers.templates import template_catalog
 
 ROOT = Path(__file__).resolve().parent
 class Handler(BaseHTTPRequestHandler):
@@ -16,6 +17,8 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
+        if self.path == "/api/templates":
+            return self.reply(200, json.dumps(template_catalog()).encode(), "application/json")
         if self.path == "/api/status":
             try:
                 status = model_status()

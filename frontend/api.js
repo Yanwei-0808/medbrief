@@ -16,6 +16,22 @@ async function showRuntime() {
     }
 }
 showRuntime().catch(e => document.getElementById('runtime').textContent = e.message);
+
+async function loadTemplates() {
+    const select = document.getElementById('pptTemplate');
+    const response = await fetch('/api/templates');
+    if (!response.ok) throw Error('读取 PPT 模板失败');
+    const catalog = await response.json();
+    select.replaceChildren(...catalog.options.map(({id, label}) => new Option(label, id)));
+    select.value = catalog.default;
+    select.disabled = false;
+}
+
+loadTemplates().catch(e => {
+    const select = document.getElementById('pptTemplate');
+    select.replaceChildren(new Option(e.message, ''));
+});
+
 async function api(route, data, binary=false) {
     if (route === 'extract' || route === 'plan') {
         data = {...data, synthetic_demo: demoConsent?.checked === true};

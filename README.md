@@ -15,7 +15,13 @@ python -m venv .venv
 
 ## PPT 导出排版
 
-导出器读取 PPT Master 6.10.0 的 Presentation Core SVG 版式，将封面和正文标题转成可编辑的 PowerPoint 元素。模型编排按 MDT、教学和疑难讨论分别读取决策、教学和研究风格说明；病例事实仍通过原有来源校验。所用资源和 MIT 许可证位于 `renderers/ppt_master_assets`，来源为 [PPT Master](https://github.com/hugohe3/ppt-master/tree/bb48b2b114256ae9734f84e8ff18cb050b6d27e0/skills/ppt-master)。本机导出无需额外的模型调用。
+工作台的「导出模板」支持中山大学附属第五医院的模板 1、2、3，以及「会议封面 + 模板 2 正文」，各有 16:9 和 4:3。导出保留原始院徽、封面及正文母版，正文按模板的内容区分页。默认预选医院模板 1（16:9），也可选通用 PPT Master 版式。
+
+模板文件在本机读取。将原版模板保留在仓库同级的「中山大学附属第五医院PPT参考模版…」目录，或在启动前用 `MEDBRIEF_HOSPITAL_TEMPLATE_DIR` 指定模板包目录。服务按原始文件名识别两个比例。使用会议封面时，同一比例的模板 2 提供正文母版。
+
+病例 Agent 只向模型请求事实 ID 对应的分类。编排 Agent 按 MDT、教学和疑难讨论加载不同的叙事提示，模型只返回既有页标题的排序，以及 MDT 每页的候选事实 ID。业务代码校验返回值并保留已核实的事实来源和执行状态。
+
+编排提示和通用 SVG 版式来自固定版本的 [PPT Master 6.10.0](https://github.com/hugohe3/ppt-master/tree/bb48b2b114256ae9734f84e8ff18cb050b6d27e0/skills/ppt-master)，可在 `renderers/ppt_master_assets` 找到对应资源和 MIT 许可证。项目只读取选定的上游资源，本机导出无需额外的模型调用。
 
 影像与检验页使用可编辑表格。默认使用内置版式。要使用医院的 16:9 PPTX 母版，在启动服务前设置模板的本机路径：
 

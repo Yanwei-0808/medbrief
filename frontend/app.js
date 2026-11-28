@@ -114,7 +114,7 @@ action('save',async()=>{
         return showIssue('缺少幻灯片标题', '请补充第 ' + (index + 1) + ' 页的标题后再导出。',
             el('slides').children[index].querySelector('input'));
     }
-    if (!requireReview('approved', '请核对最终幻灯片内容和图片，勾选复核框后再导出。')) return;const b=await api('export',{plan,facts,documents:docs,approved:el('approved').checked,images:images.map(c=>c.toDataURL('image/png').split(',')[1])},true);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='病例汇报.pptx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);announce('已导出可编辑 PPTX')})
+    if (!requireReview('approved', '请核对最终幻灯片内容和图片，勾选复核框后再导出。')) return;const b=await api('export',{plan,facts,documents:docs,template:el("pptTemplate").value||undefined,approved:el('approved').checked,images:images.map(c=>c.toDataURL('image/png').split(',')[1])},true);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='病例汇报.pptx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);announce('已导出可编辑 PPTX')})
 
 
 let currentSlide=0;

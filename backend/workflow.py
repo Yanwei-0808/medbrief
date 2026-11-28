@@ -53,6 +53,6 @@ def process(path,b):
             out=BytesIO()
             img.convert("RGB").save(out,format="PNG")
             blobs.append(out.getvalue())
-        return export(facts,deck,blobs)
+        return export(facts,deck,blobs,b.get("template"))
     raise ValueError("未知接口")
 

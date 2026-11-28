@@ -25,7 +25,7 @@
 <label>听众<input id="aud" type="text" placeholder="按所选场景确定"></label></div></details>
 <label><input id="safe" type="checkbox"> 已核对导入资料中的身份信息</label><p><button id="generate">生成汇报初稿</button></p>
 <div id="msg" role="status"></div></section>
-<section id="result" hidden><h2>核对汇报初稿</h2><div id="slides"></div><label><input id="approved" type="checkbox"> 已核对最终内容</label> <button id="save">导出可编辑 PPTX</button></section>
+<section id="result" hidden><h2>核对汇报初稿</h2><div id="slides"></div><label>导出模板 <select id="pptTemplate" disabled><option value="">正在读取模板…</option></select></label><br><label><input id="approved" type="checkbox"> 已核对最终内容</label> <button id="save">导出可编辑 PPTX</button></section>
 <a href="/">打开完整工作台（关键图片、对话修改等）</a></main>
 <script src="/api.js"></script><script src="/editor.js"></script><script>
 const el=id=>document.getElementById(id);
@@ -64,5 +64,5 @@ bind('generate','click',async()=>{const scene=document.querySelector('[name=scen
  plan=await api('plan',{facts,scene,purpose:el('aim').value||aim||'',focus:el('focus').value,audience:el('aud').value,minutes:Number(el('minutes').value),cutoff:el('cutoff').value});
  preview();el('result').hidden=false;announce('初稿已生成，可展开事实核对来源。');el('result').scrollIntoView()});
 bind('save','click',async()=>{if(!el('approved').checked)throw Error('请先核对最终内容');const documents=docs.map(({kind,text})=>({kind,text}));
- const blob=await api('export',{documents,facts,plan,approved:true},true);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='病例汇报.pptx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)});
+ const blob=await api('export',{documents,facts,plan,approved:true,template:el("pptTemplate").value||undefined},true);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='病例汇报.pptx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)});
 </script></html>

@@ -33,10 +33,10 @@ def process(path,b):
         facts=b["facts"]
         docs=b["documents"]
         sources = {f["id"]: f for f in source_facts(docs)}
-        fixed = ("doc", "line", "kind", "quote", "time", "record_time", "status", "treatment_key")
+        fixed = ("doc", "line", "line_end", "field", "kind", "quote", "time", "record_time", "status", "treatment_key")
         for fact in facts:
             source = sources.get(fact["id"])
-            if source is None or any(fact.get(k) != source[k] for k in fixed) or redact(fact["quote"]) != fact["quote"]:
+            if source is None or any(fact.get(k) != source.get(k) for k in fixed) or redact(fact["quote"]) != fact["quote"]:
                 raise ValueError("事实或执行状态与复核资料不一致，请重新整理")
         deck=b["plan"].copy()
         selected={i for s in deck["slides"] for i in s["ids"]}

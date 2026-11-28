@@ -13,11 +13,51 @@ def redact(s):
         s = re.sub(pattern,"〔已遮蔽〕",s)
     return s
 
+
+NARRATIVE_START = re.compile(r"^患者.{0,12}(?:前因|前出现|前发现|前诊断|前无明显诱因)")
+PAST_HISTORY_START = re.compile(r"^[\u4e00-\u9fff]{1,12}病史\s*(?:[0-9一二三四五六七八九十数]+|多年)")
+PAST_HISTORY_END = re.compile(r"^(?:原籍|出生于|现居住|个人史|婚育史|家族史|体温\s*[：:]|体格检查|查体)")
+
+
+def admission_paragraphs(lines):
+    """Find narrative sections when the PDF text layer omitted the headings."""
+    if any(re.match(r"^\s*(主\s*诉|现\s*病\s*史|既\s*往\s*史)\s*[：:]", line) for line in lines):
+        return {}
+    start = next((i for i, line in enumerate(lines) if NARRATIVE_START.match(line.strip())), None)
+    if start is None or start == 0:
+        return {}
+    complaint = lines[start - 1].strip()
+    if not re.fullmatch(r"[^：:]{2,45}(?:天|日|周|月|年)(?:余)?[。.]?", complaint):
+        return {}
+    past = next((i for i in range(start + 1, len(lines)) if PAST_HISTORY_START.match(lines[i].strip())
+                 or PAST_HISTORY_END.match(lines[i].strip())), len(lines))
+    if past == len(lines):
+        return {}
+    spans = {start - 1: (start, "主诉"), start: (past, "现病史")}
+    if PAST_HISTORY_START.match(lines[past].strip()):
+        end = next((i for i in range(past + 1, len(lines)) if PAST_HISTORY_END.match(lines[i].strip())), None)
+        if end is not None:
+            spans[past] = (end, "既往史")
+    return spans
+
 def source_facts(docs):
     facts = []
     for idx,d in enumerate(docs):
         day = ""
-        for line,raw in enumerate(d["text"].splitlines(),1):
+        lines = d["text"].splitlines()
+        spans = admission_paragraphs(lines) if d["kind"] == "入院" else {}
+        skip_until = 0
+        for line,raw in enumerate(lines,1):
+            if line <= skip_until:
+                continue
+            if line - 1 in spans:
+                skip_until, field = spans[line - 1]
+                quote = "\n".join(lines[line - 1:skip_until]).strip()
+                fid = hashlib.sha256(f"{idx}/{line}/{quote}".encode()).hexdigest()[:16]
+                facts.append(dict(id=fid, group="病史", quote=quote, kind=d["kind"],
+                                  doc=idx + 1, line=line, line_end=skip_until, field=field,
+                                  time=day, record_time=day, status="", treatment_key=None))
+                continue
             for q in re.split(r"(?<=[。；;])|[，,](?=拟|已开立|已给药)",raw):
                 q=q.strip()
                 if not q: continue
@@ -48,6 +88,6 @@ def extract(docs):
     if result:
         for f in facts:
             category=result.get("groups",{}).get(f["id"])
-            if isinstance(category, str) and category in GROUPS: f["group"]=category
+            if not f.get("field") and isinstance(category, str) and category in GROUPS: f["group"]=category
     return facts
 

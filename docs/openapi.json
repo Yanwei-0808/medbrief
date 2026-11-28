@@ -1,0 +1,524 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "医汇智呈",
+    "version": "1.1.0"
+  },
+  "paths": {
+    "/api/status": {
+      "get": {
+        "operationId": "getRuntime",
+        "responses": {
+          "200": {
+            "description": "当前模型配置",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "number"
+                    },
+                    "provider": {
+                      "type": "string"
+                    },
+                    "model": {
+                      "type": "string"
+                    },
+                    "synthetic_only": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "provider",
+                    "model",
+                    "synthetic_only"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/import": {
+      "post": {
+        "operationId": "importDocument",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "text"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "pdf": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "pdf"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "输入或审核状态无效"
+          },
+          "502": {
+            "description": "模型服务或响应异常"
+          }
+        }
+      }
+    },
+    "/api/extract": {
+      "post": {
+        "operationId": "extractFacts",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "documents": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Document"
+                    }
+                  },
+                  "reviewed": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  },
+                  "synthetic_demo": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "documents",
+                  "reviewed"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "facts": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Fact"
+                      }
+                    }
+                  },
+                  "required": [
+                    "facts"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "输入或审核状态无效"
+          },
+          "502": {
+            "description": "模型服务或响应异常"
+          }
+        }
+      }
+    },
+    "/api/plan": {
+      "post": {
+        "operationId": "planPresentation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "facts": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Fact"
+                    }
+                  },
+                  "scene": {
+                    "enum": [
+                      "MDT",
+                      "教学病例",
+                      "疑难病例"
+                    ]
+                  },
+                  "purpose": {
+                    "type": "string"
+                  },
+                  "instruction": {
+                    "type": "string"
+                  },
+                  "minutes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 90
+                  },
+                  "focus": {
+                    "type": "string"
+                  },
+                  "audience": {
+                    "type": "string"
+                  },
+                  "cutoff": {
+                    "type": "string"
+                  },
+                  "synthetic_demo": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "facts",
+                  "scene"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "输入或审核状态无效"
+          },
+          "502": {
+            "description": "模型服务或响应异常"
+          }
+        }
+      }
+    },
+    "/api/export": {
+      "post": {
+        "operationId": "exportPresentation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "documents": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Document"
+                    }
+                  },
+                  "facts": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Fact"
+                    }
+                  },
+                  "plan": {
+                    "$ref": "#/components/schemas/Plan"
+                  },
+                  "approved": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  },
+                  "images": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "documents",
+                  "facts",
+                  "plan",
+                  "approved"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.presentationml.presentation": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "输入或审核状态无效"
+          },
+          "502": {
+            "description": "模型服务或响应异常"
+          }
+        }
+      }
+    },
+    "/api/charts": {
+      "post": {
+        "operationId": "calculateCharts",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "facts": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Fact"
+                    }
+                  }
+                },
+                "required": [
+                  "facts"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "可比较的连续测量",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "charts": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Chart"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Document": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ]
+      },
+      "Fact": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "doc": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "time": {
+            "type": "string"
+          },
+          "record_time": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "treatment_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "highlight": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "group",
+          "quote",
+          "kind",
+          "doc",
+          "line",
+          "time",
+          "record_time",
+          "status"
+        ]
+      },
+      "Slide": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "text",
+              "timeline"
+            ]
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "kind",
+          "ids",
+          "notes"
+        ]
+      },
+      "Chart": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "unit",
+          "labels",
+          "values"
+        ]
+      },
+      "Plan": {
+        "type": "object",
+        "properties": {
+          "slides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Slide"
+            }
+          },
+          "charts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Chart"
+            }
+          },
+          "focus": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slides",
+          "charts",
+          "focus"
+        ]
+      }
+    }
+  }
+}

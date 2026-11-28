@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>医汇智呈 · 病例汇报工作台</title>
+<link rel="stylesheet" href="/style.css">
+<header>
+<strong>医汇智呈</strong>
+<span>病例汇报工作台</span>
+</header>
+<aside id="runtime" aria-live="polite">正在读取运行模式…</aside>
+<div id="msg" role="status">请先复核脱敏文本和图片</div>
+<main>
+<div>
+<section>
+<h2>病例资料</h2>
+<button id="demo" class="alt">载入合成病例</button> <button id="supp" class="alt">追加演示护理单</button>
+<label>资料类型 <select id="kind">
+<option>入院</option>
+<option>病程</option>
+<option>护理</option>
+<option>医嘱</option>
+<option>医生补充</option>
+</select>
+</label>
+<textarea id="raw" placeholder="粘贴一份记录">
+</textarea>
+<input type="file" id="file" accept=".txt,.pdf">
+<button id="insert">添加并预遮蔽</button>
+<div id="docs">
+</div>
+<label>关键图片（点击两处对角遮蔽矩形区域）<input type="file" id="pic" accept="image/png,image/jpeg">
+</label>
+<div id="pics">
+</div>
+<label>
+<input type="checkbox" id="safe"> 已核对所有文本和图片中的身份信息</label>
+<button id="extract">整理病例事实</button>
+</section>
+<section>
+<h2>汇报设置</h2>
+<select id="scene">
+<option>MDT</option>
+<option>教学病例</option>
+<option>疑难病例</option>
+</select> <input type="number" id="minutes" value="8" min="1" max="90"> 分钟<label>听众<input id="aud" type="text" placeholder="例如 多学科专家">
+</label>
+<label>讨论目的<input id="aim" type="text">
+</label>
+<label>资料截止时间<input id="cutoff" type="text" placeholder="可选，例如 住院第3天">
+</label>
+<label>重点指标<input id="focus" type="text" placeholder="例如 血红蛋白">
+</label>
+<button id="build">生成汇报预览</button>
+</section>
+</div>
+<div>
+<section>
+<h2>证据与核对</h2>
+<div id="facts">添加资料后可核对原句与执行状态。</div>
+</section>
+<section>
+<h2>幻灯片预览</h2>
+<label>调整汇报<input id="instruction" type="text" placeholder="把检验提前">
+</label>
+<button id="rev" class="alt">按要求重新编排</button>
+<div id="slides">
+</div>
+<label>
+<input id="approved" type="checkbox"> 我已核对最终内容及图片</label>
+<button id="save">导出可编辑 PPTX</button>
+</section>
+</div>
+</main>
+<script src="/api.js">
+</script>
+<script src="/editor.js">
+</script>
+<script src="/app.js">
+</script>
+</html>
+
+
+

@@ -34,4 +34,21 @@ class WorkflowTest(unittest.TestCase):
             payload["approved"]=False
             with self.assertRaises(ValueError):process("/api/export",payload)
 
+    def test_mdt_keeps_candidate_facts_out_of_the_slide_timeline(self):
+        self.docs.append({"kind": "病程", "text": "\n".join([
+            "住院第3天",
+            *["日常记录第%d条。" % i for i in range(100)],
+            *(["复查仍发热。"] * 20),
+            *["记录病情：第%d次发热。" % i for i in range(30)],
+        ])})
+        facts = self.facts()
+        plan = process("/api/plan", {"facts": facts, "scene": "MDT"})
+        timeline = next(slide for slide in plan["slides"] if slide["kind"] == "timeline")
+        selected = [fact for fact in facts if fact["id"] in timeline["ids"]]
+        self.assertGreater(len(facts), 100)
+        self.assertEqual(len(selected), 10)
+        self.assertFalse(any("日常记录" in fact["quote"] for fact in selected))
+        self.assertEqual(sum(fact["quote"] == "复查仍发热。" for fact in selected), 1)
+        self.assertTrue(any(fact["status"] == "拟行" for fact in selected))
+
 

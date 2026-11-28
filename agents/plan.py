@@ -25,7 +25,8 @@ def mdt_items(items, limit, focus):
     def priority(f):
         return (
             not (f["group"] == "诊断" or (
-                f["group"] == "病史" and re.match(r"\s*(主诉|现病史)\s*[：:]", f["quote"])
+                f["group"] == "病史" and (f.get("field") in ("主诉", "现病史", "既往史") or
+                                         re.match(r"\s*(主诉|现病史)\s*[：:]", f["quote"]))
             )),
             not f.get("highlight"),
             not any(term in f["quote"] for term in terms),
@@ -87,7 +88,7 @@ def plan(facts,scene,purpose,instruction="",minutes=8,focus="",audience="",cutof
     if cutoff: sections[0]["notes"].append("资料截止："+cutoff+"；未定日期的病程请核对后补入")
     history=group("病史")
     for label in ["主诉","现病史","既往史","查体"]:
-        if not any(label in f["quote"] for f in history) and not (label=="查体" and any("体格检查" in f["quote"] for f in history)):
+        if not any(f.get("field")==label or label in f["quote"] for f in history) and not (label=="查体" and any("体格检查" in f["quote"] for f in history)):
             sections[0]["notes"].append("当前资料未能提取"+label+"，请核对入院记录。")
     add("入院病史与查体",history)
     if scene!="教学病例": add("入院诊断",group("诊断"),[] if group("诊断") else ["当前资料未能提取入院诊断，请核对入院记录。"])
@@ -132,7 +133,7 @@ def plan(facts,scene,purpose,instruction="",minutes=8,focus="",audience="",cutof
                     if not selected:
                         continue
                     required=[fid for fid in section["ids"] if index[fid]["group"]=="诊断" or (
-                        index[fid]["group"]=="病史" and re.match(r"\s*(主诉|现病史)\s*[：:]", index[fid]["quote"])
+                        index[fid]["group"]=="病史" and (index[fid].get("field") or re.match(r"\s*(主诉|现病史)\s*[：:]", index[fid]["quote"]))
                     )]
                     chosen=list(dict.fromkeys(required+selected))[:MDT_LIMITS[title]]
                     section["ids"]=sorted(chosen,key=lambda fid: chronology(index[fid])) if section["kind"]=="timeline" else chosen

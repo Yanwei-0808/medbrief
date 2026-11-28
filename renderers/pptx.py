@@ -88,7 +88,10 @@ def export(facts,plan,images):
         for fid in s["ids"]:
             f=index[fid]
             lead=" · ".join(filter(None,[f["time"],f["status"]]))
-            rows.append(((lead+"  " if lead else "")+f["quote"]+f' 〔资料{f["doc"]}·行{f["line"]}〕',f.get("highlight",False)))
+            label = f["field"] + "：" if f.get("field") else ""
+            span = f'{f["line"]}–{f["line_end"]}' if f.get("line_end", f["line"]) > f["line"] else str(f["line"])
+            quote = "".join(f["quote"].splitlines())
+            rows.append(((lead+"  " if lead else "")+label+quote+f' 〔资料{f["doc"]}·行{span}〕',f.get("highlight",False)))
         slide=page(s["title"])
         y=1.45
         for content,highlight in rows:

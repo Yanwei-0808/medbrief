@@ -15,6 +15,20 @@ class WorkflowTest(unittest.TestCase):
     def test_review(self):
         self.assertNotIn("王小明",process("/api/import",{"text":"姓名：王小明，床号：99"})["text"])
         with self.assertRaises(ValueError):process("/api/extract",{"documents":self.docs})
+    def test_extracts_unlabelled_admission_paragraphs(self):
+        docs = [{"kind": "入院", "text": "\n".join([
+            "病史陈述者：本人", "咳嗽两周", "患者两周前出现咳嗽，",
+            "近日症状加重。", "高血压病史5年，", "规律随访。", "体温：36.5℃",
+        ])}]
+        facts = process("/api/extract", {"documents": docs, "reviewed": True})["facts"]
+        fields = {f["field"]: f for f in facts if f.get("field")}
+        self.assertEqual(set(fields), {"主诉", "现病史", "既往史"})
+        self.assertEqual(fields["现病史"]["quote"], "患者两周前出现咳嗽，\n近日症状加重。")
+        self.assertEqual((fields["既往史"]["line"], fields["既往史"]["line_end"]), (5, 6))
+        plan = process("/api/plan", {"scene": "MDT", "facts": facts})
+        payload = dict(documents=docs, plan=plan, facts=facts, approved=True)
+        self.assertTrue(process("/api/export", payload).startswith(b"PK"))
+
     def test_supplement(self):
         def discussion():
             return process("/api/plan",{"scene":"MDT","facts":self.facts()})["slides"][-1]["notes"]

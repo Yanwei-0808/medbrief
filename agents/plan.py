@@ -1,5 +1,6 @@
 import re
 from .case import DATE, GROUPS
+from renderers.ppt_master import design_guidance
 from providers.model import infer, model_status, ModelError
 
 SCENES=("MDT","教学病例","疑难病例")
@@ -115,6 +116,7 @@ def plan(facts,scene,purpose,instruction="",minutes=8,focus="",audience="",cutof
         if scene=="MDT":
             context["候选事实"]=candidates
         prompt = MDT_SELECTION if scene=="MDT" else "根据场景、目的、听众和修改要求排序中间页，返回 {titles:[原有页标题]}，保留所有页。"
+        context["版式指导"]=design_guidance(scene)
         result=infer(prompt,context)
         if result is not None and not isinstance(result.get("titles"), list):
             raise ModelError("编排模型需返回 titles 数组")
@@ -165,5 +167,5 @@ def plan(facts,scene,purpose,instruction="",minutes=8,focus="",audience="",cutof
             s["ids"]=ordered[:limit]
             if ordered[limit:]: appendix.append(dict(title="附录 · "+s["title"],ids=ordered[limit:],notes=[],kind="text"))
     selected={fid for section in sections+appendix for fid in section["ids"]}
-    return {"slides":sections+appendix,"charts":trends([index[fid] for fid in index if fid in selected]),"focus":focus}
+    return {"scene":scene,"slides":sections+appendix,"charts":trends([index[fid] for fid in index if fid in selected]),"focus":focus}
 

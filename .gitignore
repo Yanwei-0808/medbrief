@@ -25,3 +25,5 @@ __pycache__/
 !/tests/test_*.py
 !/docs/*.md
 !/docs/openapi.json
+!/renderers/ppt_master_assets/*
+/.agents/skills/ppt-master

@@ -1,4 +1,5 @@
 from io import BytesIO
+from .ppt_master import draw_header, STYLES
 from pptx import Presentation
 from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
@@ -36,14 +37,14 @@ def export(facts,plan,images):
         p.line_spacing=Pt(size * 1.25)
     def page(title):
         s=deck.slides.add_slide(blank_layout)
-        box(s,.65,.35,12,.8,title,30,"115C59")
-        line = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(.75), Inches(1.17), Inches(11.8), Inches(.035))
-        line.fill.solid()
-        line.fill.fore_color.rgb = RGBColor.from_string("176957")
-        line.line.fill.background()
+        draw_header(s,title)
         box(s,.75,7.02,4,.23,"病例汇报",10,"526E60")
         box(s,11.75,7.02,.8,.23,str(len(deck.slides)),10,"526E60")
         return s
+    scene = plan.get("scene")
+    if scene in STYLES:
+        cover = deck.slides.add_slide(blank_layout)
+        draw_header(cover, {"MDT":"多学科会诊汇报","教学病例":"教学病例分析","疑难病例":"科室疑难病例讨论"}[scene], "医汇智呈 · 病例汇报")
     for s in plan["slides"]:
         if s["title"] in ("影像及其他检查", "检验结果") and s["ids"] and not s["notes"]:
             rows = []

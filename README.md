@@ -15,6 +15,8 @@ python -m venv .venv
 
 ## PPT 导出排版
 
+导出器读取 PPT Master 6.10.0 的 Presentation Core SVG 版式，将封面和正文标题转成可编辑的 PowerPoint 元素。模型编排按 MDT、教学和疑难讨论分别读取决策、教学和研究风格说明；病例事实仍通过原有来源校验。所用资源和 MIT 许可证位于 `renderers/ppt_master_assets`，来源为 [PPT Master](https://github.com/hugohe3/ppt-master/tree/bb48b2b114256ae9734f84e8ff18cb050b6d27e0/skills/ppt-master)。本机导出无需额外的模型调用。
+
 影像与检验页使用可编辑表格。默认使用内置版式。要使用医院的 16:9 PPTX 母版，在启动服务前设置模板的本机路径：
 
 ```powershell

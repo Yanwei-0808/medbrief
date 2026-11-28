@@ -13,6 +13,17 @@ python -m venv .venv
 ## 模型与路演
 默认使用离线规则。本机 Ollama 可设置 `MEDBRIEF_MODEL` 为已安装的模型名。需要路演接入外部模型时，按 [路演 API](docs/roadshow.md) 配置 compatible 模式并使用合成材料。前端显示当前运行模式和模型。病例 Agent 分类，编排 Agent 选页序，程序保留关键事实及执行状态。
 
+## PPT 导出排版
+
+影像与检验页使用可编辑表格。默认使用内置版式。要使用医院的 16:9 PPTX 母版，在启动服务前设置模板的本机路径：
+
+```powershell
+$env:MEDBRIEF_PPTX_TEMPLATE = 'D:\templates\hospital-16x9.pptx'
+.\.venv\Scripts\python server.py
+```
+
+导出使用模板的空白版式生成内容页，模板原有的示例幻灯片和封面不会出现在成稿中。
+
 ## 验收演示
 1. 点“载入合成病例”，在资料卡上复核并修改预遮蔽结果。可上传文本型 PDF、UTF-8 TXT 和选定的 PNG/JPEG。图片点击两处对角在像素层覆盖身份信息。
 2. 确认资料，整理病例，打开事件查看脱敏原句、文档及行号。勾选医生确认的重点指标。

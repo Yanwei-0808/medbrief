@@ -6,10 +6,20 @@ from pptx.chart.data import CategoryChartData
 from pptx.enum.chart import XL_CHART_TYPE
 from pptx.enum.shapes import MSO_SHAPE
 import textwrap
+import os
 
 def export(facts,plan,images):
-    deck=Presentation()
+    template = os.getenv("MEDBRIEF_PPTX_TEMPLATE")
+    deck=Presentation(template) if template else Presentation()
+    if template:
+        if abs(deck.slide_width / deck.slide_height - 16 / 9) > .02:
+            raise ValueError("请选择 16:9 PowerPoint 模板")
+        for slide_id in list(deck.slides._sldIdLst):
+            deck.part.drop_rel(slide_id.rId)
+            deck.slides._sldIdLst.remove(slide_id)
     deck.slide_width,deck.slide_height=Inches(13.33), Inches(7.5)
+    blank_layout = next((layout for layout in deck.slide_layouts
+                         if layout.name in ("空白", "空白页", "Blank")), deck.slide_layouts[6])
     index={f["id"]:f for f in facts}
     def box(page,x,y,w,h,text,size,color):
         shape=page.shapes.add_textbox(*[Inches(i) for i in (x,y,w,h)])
@@ -20,10 +30,42 @@ def export(facts,plan,images):
         p.font.size=Pt(size)
         p.font.color.rgb=RGBColor.from_string(color)
     def page(title):
-        s=deck.slides.add_slide(deck.slide_layouts[6])
+        s=deck.slides.add_slide(blank_layout)
         box(s,.65,.35,12,.8,title,30,"115C59")
+        line = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(.75), Inches(1.17), Inches(11.8), Inches(.035))
+        line.fill.solid()
+        line.fill.fore_color.rgb = RGBColor.from_string("176957")
+        line.line.fill.background()
+        box(s,.75,7.07,4,.27,"病例汇报",10,"526E60")
+        box(s,11.75,7.07,.8,.27,str(len(deck.slides)),10,"526E60")
         return s
     for s in plan["slides"]:
+        if s["title"] in ("影像及其他检查", "检验结果") and s["ids"] and not s["notes"]:
+            rows = []
+            for fid in s["ids"]:
+                f = index[fid]
+                parts = textwrap.wrap(f["quote"], 49)
+                for part in parts:
+                    rows.append((f["time"] or "未明确", part, f"资料{f['doc']} · 行{f['line']}", f.get("highlight")))
+            for offset in range(0, len(rows), 6):
+                batch = rows[offset:offset + 6]
+                slide = page(s["title"] + ("（续）" if offset else ""))
+                table = slide.shapes.add_table(len(batch) + 1, 3, Inches(.75), Inches(1.5), Inches(11.8), Inches((len(batch) + 1) * .68)).table
+                for col, width in zip(table.columns, (1.7, 8.25, 1.85)):
+                    col.width = Inches(width)
+                for row_index, values in enumerate([("时间", "结果摘要", "来源"), *(row[:3] for row in batch)]):
+                    for col_index, value in enumerate(values):
+                        cell = table.cell(row_index, col_index)
+                        cell.text = value
+                        cell.fill.solid()
+                        cell.fill.fore_color.rgb = RGBColor.from_string("176957" if not row_index else ("EEF5F3" if row_index % 2 else "FFFFFF"))
+                        font = cell.text_frame.paragraphs[0].font
+                        font.name = "Microsoft YaHei"
+                        font.size = Pt(14 if col_index != 1 else 16)
+                        font.color.rgb = RGBColor.from_string(
+                            "FFFFFF" if not row_index else "A03138" if col_index == 1 and batch[row_index - 1][3] else "223643"
+                        )
+            continue
         if s["kind"]=="timeline" and s["ids"]:
             for j,fid in enumerate(s["ids"]):
                 f=index[fid]

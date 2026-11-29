@@ -661,3 +661,61 @@ dialog::backdrop { background: #240911ad; }
 #aud { display: block; width: 100%; }
 .cutoff-day { display: flex; align-items: baseline; gap: 6px; }
 .cutoff-day input[type=text] { width: 6em; text-align: center; }
+
+.order-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.order-tools button { flex: 1 1 68px; }
+button, #thumbs button { min-height: 44px; }
+#showDeck[open] {
+  display: grid; grid-template-rows: minmax(0,1fr) auto;
+  position: fixed; inset: 0; width: 100%; height: 100dvh;
+  max-width: none; max-height: none; margin: 0;
+  padding: clamp(16px,4vw,64px); background: #fffaf0;
+}
+#showDeck article { overflow: auto; padding: 0 2vw; }
+#showDeck h1 { font: bold clamp(32px,4vw,60px)/1.25 var(--serif); color: var(--wine); border-bottom: 3px double var(--brass); padding-bottom: .4em; }
+#showContent { max-width: 55em; font-size: clamp(22px,2.2vw,34px); line-height: 1.55; }
+#showContent p { margin: .55em 0; overflow-wrap: anywhere; }
+#showContent h2 { font-size: 1em; }
+.projected-points, .show-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.projected-points > div { display: grid; border-left: 3px solid var(--red); padding: .2em .7em; background: var(--wash); }
+.projected-points small { font-size: .8em; }
+.show-controls { justify-content: center; padding-top: 8px; border-top: 1px solid var(--brass); }
+.evidence summary, #chartSummary, #slides textarea { font-size: 16px; }
+:focus-visible { outline: 3px solid #1263a1; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Clinical workspace and editorial projection. */
+.panel, #docs article, #slides { border: 1px solid #c9bfb1; border-radius: 2px; background: #fffdfa; box-shadow: none; }
+.panel h2 { border-bottom: 1px solid var(--line); padding-left: 12px; border-left: 4px solid var(--red); }
+.panel-title { align-items: baseline; }
+#docCount { font-variant-numeric: tabular-nums; color: var(--wine); }
+.fact-day > summary { background: #f2eeea; color: var(--ink); }
+.fact-day[open] > summary { border-left: 4px solid var(--red); color: var(--wine); }
+#showDeck[open] { background: #fffdfa; border: 0; border-top: 8px solid var(--wine); }
+#showDeck h1 { border-bottom: 1px solid var(--brass); }
+#showContent { max-width: 42em; }
+.projected-points { gap: 0; align-items: stretch; margin-block: .5em 1em; }
+.projected-points > div { padding: .3em 1em .4em .55em; border-left: 2px solid var(--brass); background: transparent; }
+.projected-points strong { color: var(--wine); font-size: clamp(32px,4.4vw,68px); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.projected-points small, .projection-row small { color: #64564f; font-size: max(16px,.68em); }
+.projection-row { padding-block: .35em; border-bottom: 1px solid var(--line); }
+#showContent .projection-row p { margin: .1em 0; }
+.projection-sources > summary { color: var(--wine); font-size: max(18px,.78em); padding-block: .45em; }
+
+.show-controls select { margin: 0; max-width: min(100%, 28em); min-height: 44px; }
+
+/* The reserved status row stays visible across workflow steps. */
+#msg {
+  display: flex; align-items: center; gap: .8em; text-align: left;
+  padding: 5px clamp(10px, 3.3vw, 60px); min-height: 36px;
+  background: #fff3ce; color: #422b19; border-bottom: 1px solid #aa8450;
+  font: 600 clamp(14px, 1.2vw, 19px)/1.45 'Microsoft YaHei UI', sans-serif;
+}
+#msgLabel { flex: none; background: #583320; color: white; padding: 2px 8px; font-size: .8em; }
+#msg[data-tone="error"] { background: #ffe9e5; color: #69182c; }
+#msg[data-tone="error"] strong { background: #861d36; }
+#msg[data-tone="success"] { background: #edf5ed; color: #22472c; }
+#msg[data-tone="success"] strong { background: #31563b; }
+body.busy #msg { color: #422b19; }

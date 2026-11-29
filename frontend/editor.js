@@ -26,19 +26,16 @@ function preview() {
             if (!value) return;
             const from = Number(value);
             if (!Number.isInteger(from) || from < 0 || from >= plan.slides.length || from === index) return;
-            const [moved] = plan.slides.splice(from, 1);
-            plan.slides.splice(index, 0, moved);
-            currentSlide = index;
-            el('approved').checked = false;
-            preview();
-            announce('页序已更新');
+            movePage(from, index);
         };
         const title = node('input', card);
         title.type = 'text';
+        title.setAttribute('aria-label', '第 ' + number + ' 页标题');
         title.value = slide.title;
         title.oninput = () => {
             slide.title = title.value;
             thumb.title = title.value;
+            selectSlide(index);
             thumb.setAttribute('aria-label', number + ' ' + title.value);
             el('approved').checked = false;
         };
